@@ -2,7 +2,6 @@
 import streamlit as st
 from crewai import Agent, Task, Crew, Process, LLM
 from crewai.tools import tool
-from langchain_google_genai import ChatGoogleGenerativeAI
 
 # --- Local Modules & Helper Functions ---
 from function import (
@@ -130,9 +129,9 @@ if has_required_inputs:
         try:
             # 2. LLM Initialization
             # Secures the Gemini connection using the provided session key
-            llm_gemini = ChatGoogleGenerativeAI(
-                model="gemini-2.5-flash",
-                google_api_key=api_key, 
+            llm_gemini = LLM(
+                model="gemini/gemini-2.5-flash",
+                api_key=api_key, 
                 temperature=0.5
             )
 
