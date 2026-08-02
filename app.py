@@ -130,7 +130,7 @@ if has_required_inputs:
             # 2. LLM Initialization
             # Secures the Gemini connection using the provided session key
             llm_gemini = LLM(
-                model="gemini/gemini-2.5-flash",
+                model="gemini/gemini-3.6-flash",
                 api_key=api_key, 
                 temperature=0.5
             )
