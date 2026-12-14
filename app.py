@@ -85,7 +85,7 @@ with st.sidebar:
 
     # Sidebar Footer
     st.markdown("---")
-    st.caption("Powered by CrewAI & Gemini 2.5 Flash ⚡")
+    st.caption("Powered by CrewAI & Gemini 3.5 Flash ⚡")
 
 
 # ==============================================================================
