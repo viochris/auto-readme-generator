@@ -80,7 +80,7 @@ with st.sidebar:
         label="🔄 Reset Application",
         on_click=reset_result_state,
         use_container_width=True,
-        help="Clear the current session state and reset the application to its default state."
+        help="Clear the generated README so you can generate a new one. Your files and text fields are kept."
     )
 
     # Sidebar Footer
