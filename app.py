@@ -305,7 +305,7 @@ if has_required_inputs:
             error_msg = str(e)
 
             # Hybrid Validation: Inspects both the Python exception class and the underlying HTTP response message
-            if error_type in ["InvalidAPIKey", "DefaultCredentialsError"] or "API_KEY_INVALID" in error_msg or "400" in error_msg:
+            if error_type in ["InvalidAPIKey", "DefaultCredentialsError"] or "API_KEY_INVALID" in error_msg or ("400" in error_msg and "api key" in error_msg.lower()):
                 st.error("🔑 Authentication Error: The Google API Key provided is invalid. Please check your key in the sidebar and try again.")
 
             elif error_type == "ResourceExhausted" or "429" in error_msg or "quota" in error_msg.lower():
