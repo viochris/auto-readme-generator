@@ -4,15 +4,12 @@
 # --- Standard & Third-Party Libraries ---
 import streamlit as st
 from crewai import Agent, Task, Crew, Process, LLM
-from crewai.tools import tool
 
 # --- Local Modules & Helper Functions ---
 from function import (
     init_state,
     reset_result_state,
-    process_file,
-    extract_python_content,
-    extract_ipynb_content
+    process_file
 )
 
 
