@@ -150,9 +150,9 @@ The `app.py` file is the user interface and the orchestrator of the AI pipeline.
 
 *   **`init_state()`:** Creates `st.session_state.result` as `None` when the page opens for the first time.
 *   **`reset_result_state()`:** Sets `st.session_state.result` back to `None`. It is the callback of the **Reset Application** button.
-*   **`process_file(uploaded_file)`:** Saves the uploaded bytes to a temporary file on the server, checks the extension, and sends the file to the right reader: `extract_python_content` for `.py` and `extract_ipynb_content` for `.ipynb`. An unsupported extension is skipped with a warning. The temporary file is always deleted in a `finally` block, even when reading fails.
-*   **`extract_ipynb_content(filename)`:** Reads the notebook with `nbformat` (UTF-8, notebook format version 4) and walks through its cells. Code cells become `### [CODE CELL]` blocks, and Markdown cells become `### [TEXT CELL / MARKDOWN]` blocks. Only the source of each cell is used. The outputs of the cells and cells of other types are not included.
-*   **`extract_python_content(filename)`:** Reads the raw text of a `.py` file in UTF-8.
+*   **`process_file(uploaded_file)`:** Saves the uploaded bytes to a temporary file on the server, checks the extension, and sends the file to the right reader: `extract_python_content` for `.py` and `extract_ipynb_content` for `.ipynb`. An unsupported extension is skipped with a warning. If an unexpected error happens, the function shows an error message and returns an empty string, so the prompt never receives the text "None". The temporary file is always deleted in a `finally` block, even when reading fails.
+*   **`extract_ipynb_content(filename, file_path)`:** Reads the notebook with `nbformat` (UTF-8, notebook format version 4) and walks through its cells. Code cells become `### [CODE CELL]` blocks, and Markdown cells become `### [TEXT CELL / MARKDOWN]` blocks. Only the source of each cell is used. The outputs of the cells and cells of other types are not included.
+*   **`extract_python_content(filename, file_path)`:** Reads the raw text of a `.py` file in UTF-8.
 
 Both readers catch their own errors, show an error message, and return an empty string, so one bad file does not stop the others.
 
@@ -283,10 +283,7 @@ The page uses a wide layout with the sidebar expanded. The browser tab is titled
     ```bash
     pip install -r requirements.txt
     ```
-    The file lists four packages and does **not** pin their versions: `streamlit`, `crewai`, `langchain-google-genai`, and `nbformat`. pip installs the newest versions that fit together. At the time of the last check, these were `crewai` 1.15.52, `streamlit` 1.68.0, `langchain-google-genai` 4.6.0, and `nbformat` 5.11.1. If a later release breaks the app, install these versions to get the tested setup:
-    ```bash
-    pip install crewai==1.15.52 streamlit==1.68.0 langchain-google-genai==4.6.0 nbformat==5.11.1
-    ```
+    The file lists four packages, all pinned to the versions that were tested together: `streamlit` 1.68.0, `crewai` 1.15.52, `langchain-google-genai` 4.6.0, and `nbformat` 5.11.1. Keep these versions, because CrewAI and Streamlit change quickly and a newer release can change the behavior of the app.
 5.  **(Optional) Turn off CrewAI telemetry:**
     ```bash
     # On Windows (PowerShell)
@@ -375,7 +372,7 @@ Before you publish the output, check these points:
 | 🔒 Permission Error | The temporary file could not be read | Try again |
 | ⚠️ An unexpected error occurred | Any other problem | Read the technical details in the message |
 
-The file messages name the temporary file on the server and not the file name that you uploaded. Generation continues after such an error, and the damaged file contributes no text.
+The file messages name the file that you uploaded. Generation continues after such an error, and the damaged file contributes no text.
 
 **Generating**
 | Message | Likely cause | What to do |
@@ -401,7 +398,7 @@ The file messages name the temporary file on the server and not the file name th
 * **The README mentions my files incorrectly.** Upload all files that matter, and give more precise context.
 * **The Mermaid diagram does not render.** The disclaimer under the diagram says that small syntax fixes can be needed. Fix the quotes or special characters.
 * **The generation takes a long time.** Two agents work in sequence, and long code means more text for the model. The page stays blocked until the work is done.
-* **An Authentication Error appears, but my key is correct.** The app treats any error message that contains the text "400" as an authentication error, so another problem can show up under this message. Read the technical details in the terminal.
+* **An Authentication Error appears, but my key is correct.** The app treats an error as an authentication problem when its message mentions an invalid key, or when it contains "400" together with the words "api key". Another problem whose message happens to match can show up under this heading, so read the technical details in the terminal.
 
 ---
 
@@ -439,8 +436,8 @@ Because the whole code is sent to Google, do not upload code that contains secre
 | `init_state()` | At the start of every run of the page | Creates `result` when it does not exist |
 | `reset_result_state()` | **Reset Application** button | Sets `result` to `None` |
 | `process_file(uploaded_file)` | For each uploaded file during generation | Writes a temporary file, routes by extension, and always deletes the temporary file |
-| `extract_ipynb_content(filename)` | For each `.ipynb` file | Returns the code cells and Markdown cells as labeled text |
-| `extract_python_content(filename)` | For each `.py` file | Returns the raw source text |
+| `extract_ipynb_content(filename, file_path)` | For each `.ipynb` file | Opens the temporary file at `file_path` and returns the code cells and Markdown cells as labeled text. `filename` is the name of the uploaded file that is used in messages |
+| `extract_python_content(filename, file_path)` | For each `.py` file | Opens the temporary file at `file_path` and returns the raw source text. `filename` is the name of the uploaded file that is used in messages |
 
 ---
 
@@ -510,17 +507,13 @@ Because the whole code is sent to Google, do not upload code that contains secre
     *   **Description:** The model (`gemini/gemini-3.5-flash`) and the temperature (`0.5`) are set in the code.
     *   **Impact:** The user cannot choose another model from the interface.
     *   **Trade-off:** Consistent behavior versus flexibility.
-8.  **Unpinned dependencies.**
-    *   **Description:** `requirements.txt` lists four packages without versions.
-    *   **Impact:** A new release of CrewAI, Streamlit, or `langchain-google-genai` can change the behavior of the app.
-    *   **Trade-off:** Always up to date versus reproducible.
-9.  **Error handling based on key words.**
-    *   **Description:** The app recognizes errors by class names and by text in the message, such as "400", "429", "500", and "503".
-    *   **Impact:** A message that happens to contain one of these numbers can be shown under the wrong heading.
+8.  **Error handling based on key words.**
+    *   **Description:** The app recognizes errors by class names and by text in the message, such as "429", "500", and "503". The check for an invalid API key requires "400" together with the words "api key", or the code `API_KEY_INVALID`.
+    *   **Impact:** A message that happens to contain one of these numbers can still be shown under the wrong heading.
     *   **Trade-off:** Short code versus precise error classification.
-10. **Errors in one file do not stop the run.**
+9.  **Errors in one file do not stop the run.**
     *   **Description:** A file that cannot be read shows an error and contributes empty text.
-    *   **Impact:** The README can be generated without that file, and the error message names a temporary file and not the uploaded file.
+    *   **Impact:** The README can be generated without that file, although the error message names the file that failed.
     *   **Trade-off:** One bad file does not block the run versus a possibly incomplete README.
 
 ### ⏱️ Runtime Limitations
@@ -539,10 +532,9 @@ Because the whole code is sent to Google, do not upload code that contains secre
 * **Notebook outputs.** Include the text outputs of notebook cells as extra context.
 * **Advanced code analysis.** Add static analysis, such as AST parsing and linters, for deeper and more deterministic insights.
 * **Model selection.** Let the user choose the model and the temperature from the sidebar.
-* **Clearer file errors.** Show the name of the uploaded file in the error messages and offer to stop when a file cannot be read.
+* **Stop on unreadable files.** Offer to stop the run when a file cannot be read, so that the user does not get a README that lacks that file.
 * **More precise error handling.** Classify errors by their class and status code and not by numbers in the text.
 * **Context window management.** Use summarizing, chunking, or retrieval for very large projects.
-* **Pinned versions.** Pin the versions in `requirements.txt` for reproducible installs.
 * **Persistent storage and feedback.** Save generated READMEs, and let users rate the output to improve the prompts.
 
 ---
