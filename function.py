@@ -58,10 +58,10 @@ def process_file(uploaded_file):
     try:
         # Route the extraction mechanism based on strict file extension validation
         if filename.endswith(".py") and file_ext == ".py":
-            file_content = extract_python_content(tmp_file_path)
+            file_content = extract_python_content(filename, tmp_file_path)
 
         elif filename.endswith(".ipynb") and file_ext == ".ipynb":
-            file_content = extract_ipynb_content(tmp_file_path)
+            file_content = extract_ipynb_content(filename, tmp_file_path)
 
         else:
             # Prevent AI confusion by strictly rejecting unsupported formats
@@ -96,7 +96,7 @@ def process_file(uploaded_file):
 # ==============================================================================
 # 3. CONTENT EXTRACTION UTILITIES
 # ==============================================================================
-def extract_ipynb_content(filename):
+def extract_ipynb_content(filename, file_path=None):
     """
     Parses a Jupyter Notebook (.ipynb) file and extracts its contents.
     Separates executable code blocks from markdown documentation to provide
@@ -111,7 +111,7 @@ def extract_ipynb_content(filename):
     """
     try:
         # Enforce UTF-8 encoding to prevent parsing errors across different OS environments
-        with open(filename, "r", encoding="utf-8") as file:
+        with open(file_path or filename, "r", encoding="utf-8") as file:
             nb = nbformat.read(file, as_version=4)
 
         content = []
@@ -147,7 +147,7 @@ def extract_ipynb_content(filename):
         return ""
 
 
-def extract_python_content(filename):
+def extract_python_content(filename, file_path=None):
     """
     Reads and extracts the raw text content from a standard Python (.py) file.
     Provides the baseline source code required for the AI's technical analysis.
@@ -160,7 +160,7 @@ def extract_python_content(filename):
     """
     try:
         # Open file in read mode with strict UTF-8 encoding for safe text extraction
-        with open(filename, "r", encoding="utf-8") as file:
+        with open(file_path or filename, "r", encoding="utf-8") as file:
             file_content = file.read()
 
         return file_content
