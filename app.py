@@ -114,6 +114,17 @@ github_repo = st.text_input(
     placeholder="e.g., 'https://github.com/username/repo' or leave blank"
 )
 
+# Author details are optional; they are used only in the author footer of the generated README
+author_name = st.text_input(
+    label="5. Author Name (Optional)",
+    placeholder="e.g., 'Jane Doe' or leave blank"
+)
+
+author_link = st.text_input(
+    label="6. Author Profile Link (Optional)",
+    placeholder="e.g., 'https://github.com/username' or leave blank"
+)
+
 # --- Action Button & Execution Logic ---
 st.markdown("<br>", unsafe_allow_html=True)  # Adds visual breathing room above the primary action button
 generate = st.button("🚀 Generate My README", use_container_width=True)
@@ -249,6 +260,8 @@ if has_required_inputs:
 
                     CRITICAL CONTEXT:
                     - GitHub Repository URL: {github_repo}
+                    - Author Name: {author_name}
+                    - Author Profile Link: {author_link}
 
                     You MUST structure the document with the following sections (IN THIS EXACT ORDER):
                     1. 🚀 Project Title (H1) - DO NOT hyperlink the main title. If a GitHub Repository URL is provided, DO NOT print the raw URL anywhere in the top section, and DO NOT write the literal text "GitHub Repository:". ONLY use the provided GitHub URL to generate the `git clone` and `cd <repository-name>` commands in the Installation & Usage section.
@@ -263,7 +276,7 @@ if has_required_inputs:
                     7. ⚙️ Architecture & Data Flow (How it works under the hood. MUST include a simple `mermaid` flowchart diagram illustrating the data flow).
                     8. 💻 Installation & Reproduction Steps (Requirements, CLI commands, setup)
                     9. ⚠️ System Limitations & Future Work (CRITICAL: You must explicitly detail both 'Architectural Limitations' from the code analysis and 'Runtime Limitations' from the developer).
-                    10. 👨‍💻 Author Footer (Add a horizontal rule `---` followed by `**Author:** [Silvio Christian, Joe](https://github.com/viochris)` and a specialized short quote at the very bottom).
+                    10. 👨‍💻 Author Footer (Add a horizontal rule `---` at the very bottom. If an Author Name is provided, follow it with `**Author:** [Author Name](Author Profile Link)`, and if no Author Profile Link is provided, write the name without a link. If NO Author Name is provided, DO NOT write any author line and DO NOT invent a name. Finish with a specialized short quote).
 
                     Formatting Rules:
                     - ALWAYS use `#` for the main title and `##` for main sections. DO NOT use `===` or `---` for headers.
