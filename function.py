@@ -87,6 +87,8 @@ def process_file(uploaded_file):
             # Fallback capturing the exact error class and message
             st.error(f"⚠️ An unexpected system error occurred while processing '{filename}' [{error_type}]:\n\n{error_msg}")
 
+        return ""
+
     finally:
         # Critical cleanup step: Always remove the temporary file to prevent memory/storage leaks
         if os.path.exists(tmp_file_path):
@@ -103,7 +105,9 @@ def extract_ipynb_content(filename, file_path=None):
     the AI with both the technical logic and the developer's thought process.
 
     Args:
-        filename (str): The file path to the Jupyter Notebook.
+        filename (str): Original display name (or path) of the Jupyter Notebook.
+        file_path (str, optional): Actual file path to read from (e.g., temporary file path).
+            Defaults to None, in which case `filename` is used as the path.
 
     Returns:
         str: A formatted string containing all code and text cells,
@@ -153,7 +157,9 @@ def extract_python_content(filename, file_path=None):
     Provides the baseline source code required for the AI's technical analysis.
 
     Args:
-        filename (str): The file path to the Python script.
+        filename (str): Original display name (or path) of the Python script.
+        file_path (str, optional): Actual file path to read from (e.g., temporary file path).
+            Defaults to None, in which case `filename` is used as the path.
 
     Returns:
         str: The raw source code of the file, or an empty string if an error occurs.
