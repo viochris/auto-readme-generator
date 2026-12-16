@@ -130,7 +130,7 @@ st.markdown("<br>", unsafe_allow_html=True)  # Adds visual breathing room above 
 generate = st.button("🚀 Generate My README", use_container_width=True)
 
 # Validation Logic: Evaluates to True only if all mandatory context fields and files are provided.
-# Excludes `github_repo` as it is explicitly designed to be an optional field.
+# Excludes `github_repo`, `author_name`, and `author_link` as they are explicitly designed to be optional fields.
 has_required_inputs = bool(uploaded_files and business_goal and quantitative_metrics and known_limitations)
 
 
